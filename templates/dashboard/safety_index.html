@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Safety Portal{% endblock %}
+{% block header %}Safety & Inspections{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<!-- ── Safety KPIs ────────────────────────────────────────────────────── -->
+<div class="row mb-4">
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: var(--accent-grad); color:#fff;">
+            <i class="fa-solid fa-shield kpi-icon"></i>
+            <div class="kpi-label">Inspection Queue</div>
+            <div class="kpi-value">{{ open_maintenance_tasks }}</div>
+            <div class="kpi-sub">Vehicles in maintenance</div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: linear-gradient(135deg,#059669,#34d399); color:#fff;">
+            <i class="fa-solid fa-truck-medical kpi-icon"></i>
+            <div class="kpi-label">Available Vehicles</div>
+            <div class="kpi-value">{{ vehicles_available }}</div>
+            <div class="kpi-sub">Safe for road use</div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: linear-gradient(135deg,#e11d48,#fb7185); color:#fff;">
+            <i class="fa-solid fa-circle-exclamation kpi-icon"></i>
+            <div class="kpi-label">Active Vehicles</div>
+            <div class="kpi-value">{{ vehicles_on_trip }}</div>
+            <div class="kpi-sub">Currently on trips</div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: linear-gradient(135deg,#7c3aed,#a78bfa); color:#fff;">
+            <i class="fa-solid fa-user-shield kpi-icon"></i>
+            <div class="kpi-label">Available Drivers</div>
+            <div class="kpi-value">{{ available_drivers }}</div>
+            <div class="kpi-sub">Safety-cleared drivers</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Safety Charts ───────────────────────────────────────────────────── -->
+<div class="row mb-4">
+    <div class="col-5">
+        <div class="card" style="height:100%;">
+            <div class="card-header">
+                <div class="icon-badge"><i class="fa-solid fa-chart-pie"></i></div> Fleet Inspection Status
+            </div>
+            <div class="card-body" style="display:flex; justify-content:center; align-items:center; padding-bottom:30px;">
+                <canvas id="vehicleStatusChart" style="max-height:250px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-7">
+        <div class="card" style="height:100%;">
+            <div class="card-header">
+                <div class="icon-badge"><i class="fa-solid fa-chart-column"></i></div> Trip Dispatch Status
+            </div>
+            <div class="card-body">
+                <canvas id="tripStatusChart" style="max-height:250px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Quick Actions ───────────────────────────────────────────────────── -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Safety Management Portal</h3>
+            <div style="display: flex; gap: 10px;">
+                <a href="/maintenance/create/" class="btn btn-primary" style="background: var(--accent-grad); border:none; padding:10px 16px; border-radius:10px; font-weight:600;"><i class="fa-solid fa-plus"></i> New Inspection Task</a>
+                <a href="/vehicles/" class="btn btn-outline" style="background: var(--surface2); color: var(--text); border:1px solid var(--border); padding:10px 16px; border-radius:10px; font-weight:600;"><i class="fa-solid fa-truck"></i> View Vehicle Audits</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Chart.js ───────────────────────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const vehicleData = {{ vehicle_status_chart|safe }};
+    const tripData    = {{ trip_status_chart|safe }};
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = isDark ? '#94a3b8' : '#64748b';
+
+    new Chart(document.getElementById('vehicleStatusChart'), {
+        type: 'doughnut',
+        data: { labels: vehicleData.labels, datasets: [{ data: vehicleData.data, backgroundColor: vehicleData.colors, borderWidth: 0, hoverOffset: 10 }] },
+        options: { responsive: true, maintainAspectRatio: true, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { padding: 14, font: { size: 12 } } } } }
+    });
+
+    new Chart(document.getElementById('tripStatusChart'), {
+        type: 'bar',
+        data: { labels: tripData.labels, datasets: [{ label: 'Trips', data: tripData.data, backgroundColor: tripData.colors, borderRadius: 10, borderSkipped: false }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)' } }, x: { grid: { display: false } } } }
+    });
+</script>
+{% endblock %}

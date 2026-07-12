@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block header %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ title }}</h1>
+        <p>Manage all records</p>
+    </div>
+    <a href="{{ create_url }}" class="btn-primary">
+        <i class="fa-solid fa-plus"></i> Add New
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding:0; overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    {% for col in columns %}
+                    <th>{{ col }}</th>
+                    {% endfor %}
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in object_list %}
+                <tr>
+                    {% for val in obj.row_data %}
+                    <td>{{ val }}</td>
+                    {% endfor %}
+                    <td style="text-align:right; white-space:nowrap;">
+                        <a href="{{ obj.edit_url }}" class="btn-primary btn-sm" style="text-decoration:none;"><i class="fa-solid fa-pen-to-square"></i></a>
+                        <a href="{{ obj.delete_url }}" class="btn-primary btn-sm btn-danger" style="text-decoration:none; margin-left:4px;"><i class="fa-solid fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{{ columns|length|add:1 }}" class="text-center text-muted" style="padding:40px;">
+                        No records found. <a href="{{ create_url }}" style="color:var(--accent);">Add the first one.</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

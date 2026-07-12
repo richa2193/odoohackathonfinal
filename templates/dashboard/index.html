@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block header %}Operations Dashboard{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<!-- ── KPI Cards ──────────────────────────────────────────────────────── -->
+<div class="row mb-4">
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: var(--accent-grad); color:#fff;">
+            <i class="fa-solid fa-truck kpi-icon"></i>
+            <div class="kpi-label">Total Vehicles</div>
+            <div class="kpi-value">{{ total_vehicles }}</div>
+            <div class="kpi-sub">Active fleet size</div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: linear-gradient(135deg,#059669,#34d399); color:#fff;">
+            <i class="fa-solid fa-route kpi-icon"></i>
+            <div class="kpi-label">Active Trips</div>
+            <div class="kpi-value">{{ active_trips }}</div>
+            <div class="kpi-sub">Currently dispatched</div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: linear-gradient(135deg,#0284c7,#38bdf8); color:#fff;">
+            <i class="fa-solid fa-gauge-high kpi-icon"></i>
+            <div class="kpi-label">Fleet Utilization</div>
+            <div class="kpi-value">{{ fleet_utilization_percent }}%</div>
+            <div class="kpi-sub">Vehicles on trip</div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: linear-gradient(135deg,#dc2626,#f87171); color:#fff;">
+            <i class="fa-solid fa-indian-rupee-sign kpi-icon"></i>
+            <div class="kpi-label">Operational Cost</div>
+            <div class="kpi-value" style="font-size:1.6rem;">₹{{ total_operational_cost }}</div>
+            <div class="kpi-sub">All time spend</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Mini Stat Cards ────────────────────────────────────────────────── -->
+<div class="row mb-4">
+    <div class="col-quarter">
+        <div class="stat-card">
+            <div class="stat-icon-box" style="background: rgba(34,197,94,.12); color:#4ade80;">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div><div class="stat-value">{{ vehicles_available }}</div><div class="stat-label">Available Vehicles</div></div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="stat-card">
+            <div class="stat-icon-box" style="background: var(--accent-glow); color: var(--accent-light);">
+                <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <div><div class="stat-value">{{ vehicles_on_trip }}</div><div class="stat-label">On Trip</div></div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="stat-card">
+            <div class="stat-icon-box" style="background: rgba(245,158,11,.12); color:#fbbf24;">
+                <i class="fa-solid fa-wrench"></i>
+            </div>
+            <div><div class="stat-value">{{ open_maintenance_tasks }}</div><div class="stat-label">In Maintenance</div></div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="stat-card">
+            <div class="stat-icon-box" style="background: rgba(14,165,233,.12); color:#38bdf8;">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div><div class="stat-value">{{ available_drivers }}</div><div class="stat-label">Available Drivers</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Charts Row 1 ───────────────────────────────────────────────────── -->
+<div class="row mb-4">
+    <div class="col-5">
+        <div class="card" style="height:100%;">
+            <div class="card-header">
+                <div class="icon-badge"><i class="fa-solid fa-chart-pie"></i></div> Vehicle Status
+            </div>
+            <div class="card-body" style="display:flex; justify-content:center; align-items:center; padding-bottom:30px;">
+                <canvas id="vehicleStatusChart" style="max-height:250px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-7">
+        <div class="card" style="height:100%;">
+            <div class="card-header">
+                <div class="icon-badge"><i class="fa-solid fa-chart-column"></i></div> Trip Status Overview
+            </div>
+            <div class="card-body">
+                <canvas id="tripStatusChart" style="max-height:250px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Charts Row 2 ───────────────────────────────────────────────────── -->
+<div class="row mb-4">
+    <div class="col-7">
+        <div class="card" style="height:100%;">
+            <div class="card-header">
+                <div class="icon-badge"><i class="fa-solid fa-chart-line"></i></div> Fuel vs Maintenance Cost
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyCostChart" style="max-height:250px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-5">
+        <div class="card" style="height:100%;">
+            <div class="card-header">
+                <div class="icon-badge"><i class="fa-solid fa-chart-bar"></i></div> Expenses by Category
+            </div>
+            <div class="card-body">
+                <canvas id="expenseCatChart" style="max-height:250px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Alert + Export ─────────────────────────────────────────────────── -->
+{% if open_maintenance_tasks > 0 %}
+<div class="alert alert-warning">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span><strong>{{ open_maintenance_tasks }}</strong> vehicle(s) in the shop.</span>
+    <a href="/maintenance/" class="btn-primary btn-sm ms-auto" style="text-decoration:none;"><i class="fa-solid fa-wrench"></i> View</a>
+</div>
+{% endif %}
+<a href="/api/reports/fleet-csv/" class="btn-outline"><i class="fa-solid fa-download"></i> Export Fleet Report (CSV)</a>
+
+<!-- ── Chart.js ───────────────────────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const vehicleData = {{ vehicle_status_chart|safe }};
+    const tripData    = {{ trip_status_chart|safe }};
+    const expenseData = {{ expense_cat_chart|safe }};
+    const monthlyData = {{ monthly_cost_chart|safe }};
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = isDark ? '#94a3b8' : '#64748b';
+
+    new Chart(document.getElementById('vehicleStatusChart'), {
+        type: 'doughnut',
+        data: { labels: vehicleData.labels, datasets: [{ data: vehicleData.data, backgroundColor: vehicleData.colors, borderWidth: 0, hoverOffset: 10 }] },
+        options: { responsive: true, maintainAspectRatio: true, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { padding: 14, font: { size: 12 } } } } }
+    });
+
+    new Chart(document.getElementById('tripStatusChart'), {
+        type: 'bar',
+        data: { labels: tripData.labels, datasets: [{ label: 'Trips', data: tripData.data, backgroundColor: tripData.colors, borderRadius: 10, borderSkipped: false }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)' } }, x: { grid: { display: false } } } }
+    });
+
+    new Chart(document.getElementById('monthlyCostChart'), {
+        type: 'line',
+        data: { labels: monthlyData.labels, datasets: [
+            { label: 'Fuel ₹', data: monthlyData.fuel, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,.08)', fill: true, tension: .4, pointRadius: 5, pointBackgroundColor: '#ef4444' },
+            { label: 'Maintenance ₹', data: monthlyData.maintenance, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,.08)', fill: true, tension: .4, pointRadius: 5, pointBackgroundColor: '#f59e0b' }
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, grid: { color: isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)' } }, x: { grid: { display: false } } } }
+    });
+
+    new Chart(document.getElementById('expenseCatChart'), {
+        type: 'bar',
+        data: { labels: expenseData.labels, datasets: [{ label: 'Amount ₹', data: expenseData.data, backgroundColor: expenseData.colors, borderRadius: 10, borderSkipped: false }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)' } }, y: { grid: { display: false } } } }
+    });
+</script>
+{% endblock %}

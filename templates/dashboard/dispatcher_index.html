@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Dispatcher Dashboard{% endblock %}
+
+{% block content %}
+<div class="row" style="margin-bottom: 24px;">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h2 style="font-weight: 800; font-size: 1.4rem;">Dispatcher Overview</h2>
+            <p class="text-muted">Monitor active trips and vehicle assignments.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-4 mb-4">
+            <h4 style="font-size: 1rem; font-weight: 700;">Total Vehicles</h4>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--accent);">{{ total_vehicles }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 mb-4">
+            <h4 style="font-size: 1rem; font-weight: 700;">Active Trips</h4>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--accent);">{{ ongoing_trips }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 mb-4">
+            <h4 style="font-size: 1rem; font-weight: 700;">Total Drivers</h4>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--accent);">{{ total_drivers }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Quick Actions</h3>
+            <div style="display: flex; gap: 10px;">
+                <a href="{% url 'trips-create' %}" class="btn btn-primary" style="background: var(--accent-grad); border:none; padding:10px 16px; border-radius:10px; font-weight:600;"><i class="fa-solid fa-route"></i> New Trip</a>
+                <a href="{% url 'vehicles-list' %}" class="btn btn-outline" style="background: var(--surface2); color: var(--text); border:1px solid var(--border); padding:10px 16px; border-radius:10px; font-weight:600;"><i class="fa-solid fa-truck"></i> View Vehicles</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

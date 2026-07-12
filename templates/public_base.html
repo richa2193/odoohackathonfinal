@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-color="blue">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransitOps — {% block title %}Login{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+    /* ═══════════════════════════════════════════════════════════════════════
+       COLOR THEMES  – define accent & gradient per theme
+    ═══════════════════════════════════════════════════════════════════════ */
+    :root {
+        --accent:        #4f46e5;
+        --accent-light:  #818cf8;
+        --accent-grad:   linear-gradient(135deg,#4f46e5,#6366f1);
+        --accent-glow:   rgba(79,70,229,.35);
+
+        /* dark mode defaults */
+        --bg:            #0f1117;
+        --surface:       #1a1d27;
+        --surface2:      #22263a;
+        --border:        rgba(255,255,255,.07);
+        --text:          #e2e8f0;
+        --text-muted:    #94a3b8;
+        --card-bg:       #1e2235;
+        --input-bg:      #1e2235;
+        --shadow:        0 8px 32px rgba(0,0,0,.4);
+        --mode:          dark;
+    }
+
+    /* ── Color Palettes ─────────────────────────────────────────────── */
+    [data-color="blue"]   { --accent:#4f46e5; --accent-light:#818cf8; --accent-grad:linear-gradient(135deg,#4f46e5,#6366f1); --accent-glow:rgba(79,70,229,.35); }
+    [data-color="purple"] { --accent:#7c3aed; --accent-light:#a78bfa; --accent-grad:linear-gradient(135deg,#7c3aed,#a855f7); --accent-glow:rgba(124,58,237,.35); }
+    [data-color="teal"]   { --accent:#0d9488; --accent-light:#2dd4bf; --accent-grad:linear-gradient(135deg,#0d9488,#14b8a6); --accent-glow:rgba(13,148,136,.35); }
+    [data-color="rose"]   { --accent:#e11d48; --accent-light:#fb7185; --accent-grad:linear-gradient(135deg,#e11d48,#f43f5e); --accent-glow:rgba(225,29,72,.35); }
+    [data-color="amber"]  { --accent:#d97706; --accent-light:#fbbf24; --accent-grad:linear-gradient(135deg,#d97706,#f59e0b); --accent-glow:rgba(217,119,6,.35); }
+    [data-color="green"]  { --accent:#16a34a; --accent-light:#4ade80; --accent-grad:linear-gradient(135deg,#16a34a,#22c55e); --accent-glow:rgba(22,163,74,.35); }
+    [data-color="cyan"]   { --accent:#0284c7; --accent-light:#38bdf8; --accent-grad:linear-gradient(135deg,#0284c7,#0ea5e9); --accent-glow:rgba(2,132,199,.35); }
+    [data-color="pink"]   { --accent:#c026d3; --accent-light:#e879f9; --accent-grad:linear-gradient(135deg,#c026d3,#d946ef); --accent-glow:rgba(192,38,211,.35); }
+
+    /* ── Light Mode overrides ───────────────────────────────────────── */
+    [data-theme="light"] {
+        --bg:          #f1f5f9;
+        --surface:     #ffffff;
+        --surface2:    #f8fafc;
+        --border:      rgba(0,0,0,.08);
+        --text:        #1e293b;
+        --text-muted:  #64748b;
+        --card-bg:     #ffffff;
+        --input-bg:    #f8fafc;
+        --shadow:      0 4px 24px rgba(0,0,0,.08);
+        --mode:        light;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: background .4s, color .4s;
+    }
+
+    .public-container {
+        width: 100%;
+        max-width: 440px;
+        padding: 20px;
+    }
+
+    .brand-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .brand-icon {
+        width: 60px; height: 60px;
+        background: var(--accent-grad);
+        border-radius: 16px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 1.8rem;
+        color: #fff;
+        box-shadow: 0 0 25px var(--accent-glow);
+        margin-bottom: 16px;
+    }
+    .brand-text { font-size: 1.8rem; font-weight: 800; color: var(--text); letter-spacing: -.5px; }
+
+    .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 36px 32px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: var(--accent-grad);
+    }
+
+    /* ─── Forms ──────────────────────────────────────────────────────── */
+    input {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--text);
+        font-size: .95rem;
+        font-family: 'Inter', sans-serif;
+        transition: border-color .2s, box-shadow .2s;
+        margin-bottom: 20px;
+    }
+    input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    label {
+        font-size: .85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .btn-primary {
+        width: 100%;
+        background: var(--accent-grad);
+        color: #fff;
+        border: none;
+        padding: 14px 20px;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        text-decoration: none;
+        transition: opacity .2s, transform .2s, box-shadow .2s;
+        box-shadow: 0 4px 14px var(--accent-glow);
+        font-family: 'Inter', sans-serif;
+        margin-top: 10px;
+    }
+    .btn-primary:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
+
+    /* ─── Alerts ─────────────────────────────────────────────────────── */
+    .alert {
+        padding: 14px 18px;
+        border-radius: 12px;
+        font-size: .875rem;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid transparent;
+    }
+    .alert-danger   { background: rgba(239,68,68,.1);  border-color: rgba(239,68,68,.3);  color: #f87171; }
+    .alert-success  { background: rgba(34,197,94,.1);  border-color: rgba(34,197,94,.3);  color: #4ade80; }
+    [data-theme="light"] .alert-danger   { color: #991b1b; }
+    [data-theme="light"] .alert-success  { color: #166534; }
+
+    .help-text {
+        font-size: .85rem;
+        color: var(--text-muted);
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    /* Global Theme controls for public page */
+    .theme-controls {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        display: flex;
+        gap: 10px;
+    }
+    .btn-topbar {
+        height: 38px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text);
+        border-radius: 10px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        width: 38px;
+        transition: all .2s;
+    }
+    .btn-topbar:hover { border-color: var(--accent); color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <!-- Controls -->
+    <div class="theme-controls">
+        <button class="btn-topbar" onclick="cycleColor()" title="Change Color Theme">
+            <i class="fa-solid fa-palette"></i>
+        </button>
+        <button class="btn-topbar" onclick="toggleMode()" title="Toggle Light/Dark Mode">
+            <i class="fa-solid fa-moon" id="modeIcon"></i>
+        </button>
+    </div>
+
+    <div class="public-container">
+        <div class="brand-header">
+            <div class="brand-icon"><i class="fa-solid fa-truck-fast"></i></div>
+            <div class="brand-text">TransitOps</div>
+        </div>
+
+        {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags }}{% endif %}">
+            <i class="fa-solid fa-{% if msg.tags == 'success' %}check-circle{% else %}triangle-exclamation{% endif %}"></i>
+            {{ msg }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+<!-- THEME JS -->
+<script>
+    const html = document.documentElement;
+    const COLORS = ['blue','purple','teal','rose','amber','green','cyan','pink'];
+
+    function applyPrefs() {
+        const color = localStorage.getItem('topsColor') || 'blue';
+        const mode  = localStorage.getItem('topsMode')  || 'dark';
+        html.setAttribute('data-color', color);
+        html.setAttribute('data-theme', mode);
+        updateModeIcon(mode);
+    }
+
+    function cycleColor() {
+        const current = html.getAttribute('data-color');
+        const idx = COLORS.indexOf(current);
+        const next = COLORS[(idx + 1) % COLORS.length];
+        html.setAttribute('data-color', next);
+        localStorage.setItem('topsColor', next);
+    }
+
+    function toggleMode() {
+        const current = html.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('topsMode', next);
+        updateModeIcon(next);
+    }
+
+    function updateModeIcon(mode) {
+        const icon = document.getElementById('modeIcon');
+        icon.className = mode === 'light' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+
+    applyPrefs();
+</script>
+
+</body>
+</html>

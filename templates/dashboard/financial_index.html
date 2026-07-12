@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Financial Analytics Portal{% endblock %}
+{% block header %}Financial & Cost Analytics{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<!-- ── Financial KPIs ────────────────────────────────────────────────── -->
+<div class="row mb-4">
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: var(--accent-grad); color:#fff;">
+            <i class="fa-solid fa-wallet kpi-icon"></i>
+            <div class="kpi-label">Operational Cost</div>
+            <div class="kpi-value">₹{{ total_operational_cost }}</div>
+            <div class="kpi-sub">Total Fleet Expenditures</div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: linear-gradient(135deg,#059669,#34d399); color:#fff;">
+            <i class="fa-solid fa-gas-pump kpi-icon"></i>
+            <div class="kpi-label">Fuel Spend</div>
+            <div class="kpi-value">₹{{ total_operational_cost }}</div>
+            <div class="kpi-sub">Fuel costs registered</div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: linear-gradient(135deg,#e11d48,#fb7185); color:#fff;">
+            <i class="fa-solid fa-wrench kpi-icon"></i>
+            <div class="kpi-label">Shop Invoices</div>
+            <div class="kpi-value">{{ open_maintenance_tasks }}</div>
+            <div class="kpi-sub">Active work orders</div>
+        </div>
+    </div>
+    <div class="col-quarter">
+        <div class="kpi-card" style="background: linear-gradient(135deg,#7c3aed,#a78bfa); color:#fff;">
+            <i class="fa-solid fa-scale-balanced kpi-icon"></i>
+            <div class="kpi-label">Fleet Utilization</div>
+            <div class="kpi-value">{{ fleet_utilization_percent }}%</div>
+            <div class="kpi-sub">Earning assets ratio</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Financial Charts ───────────────────────────────────────────────── -->
+<div class="row mb-4">
+    <div class="col-7">
+        <div class="card" style="height:100%;">
+            <div class="card-header">
+                <div class="icon-badge"><i class="fa-solid fa-chart-line"></i></div> Cost Trends
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyCostChart" style="max-height:250px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-5">
+        <div class="card" style="height:100%;">
+            <div class="card-header">
+                <div class="icon-badge"><i class="fa-solid fa-chart-bar"></i></div> Category Distribution
+            </div>
+            <div class="card-body">
+                <canvas id="expenseCatChart" style="max-height:250px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Quick Actions & Export ─────────────────────────────────────────── -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">Reports & Invoices Portal</h3>
+            <div style="display: flex; gap: 10px;">
+                <a href="/api/reports/fleet-csv/" class="btn btn-primary" style="background: var(--accent-grad); border:none; padding:10px 16px; border-radius:10px; font-weight:600;"><i class="fa-solid fa-download"></i> Export Expense Summary (CSV)</a>
+                <a href="/expenses/create/" class="btn btn-outline" style="background: var(--surface2); color: var(--text); border:1px solid var(--border); padding:10px 16px; border-radius:10px; font-weight:600;"><i class="fa-solid fa-plus"></i> Add New Expense Invoice</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Chart.js ───────────────────────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const expenseData = {{ expense_cat_chart|safe }};
+    const monthlyData = {{ monthly_cost_chart|safe }};
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = isDark ? '#94a3b8' : '#64748b';
+
+    new Chart(document.getElementById('monthlyCostChart'), {
+        type: 'line',
+        data: { labels: monthlyData.labels, datasets: [
+            { label: 'Fuel ₹', data: monthlyData.fuel, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,.08)', fill: true, tension: .4, pointRadius: 5, pointBackgroundColor: '#ef4444' },
+            { label: 'Maintenance ₹', data: monthlyData.maintenance, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,.08)', fill: true, tension: .4, pointRadius: 5, pointBackgroundColor: '#f59e0b' }
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, grid: { color: isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)' } }, x: { grid: { display: false } } } }
+    });
+
+    new Chart(document.getElementById('expenseCatChart'), {
+        type: 'bar',
+        data: { labels: expenseData.labels, datasets: [{ label: 'Amount ₹', data: expenseData.data, backgroundColor: expenseData.colors, borderRadius: 10, borderSkipped: false }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)' } }, y: { grid: { display: false } } } }
+    });
+</script>
+{% endblock %}
