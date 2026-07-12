@@ -21,7 +21,7 @@ class RegisterView(View):
         password = request.POST.get('password')
         role = request.POST.get('role')
 
-        if User.objects.filter(email=email).exists() or User.objects.filter(username=email).exists():
+        if User.objects.filter(email__iexact=email).exists() or User.objects.filter(username__iexact=email).exists():
             messages.error(request, 'An account with this email already exists.')
             return render(request, 'accounts/register.html')
 
